@@ -3,6 +3,7 @@
 // keeping its baked shading, so glass, tyres and lights stay as they are.
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import { GLTFLoader } from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
 
 // How to find the paint on each model's texture (texture colours differ from the photos, so these are separate)
@@ -110,7 +111,7 @@ async function init(box) {
   new ResizeObserver(resize).observe(box); resize();
 
   // load with progress (the raw Meshy files are large)
-  const gltf = await new GLTFLoader().loadAsync(box.dataset.model, e => { if (e.total) bar.style.transform = `scaleX(${e.loaded / e.total})`; })
+  const gltf = await new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')).loadAsync(box.dataset.model, e => { if (e.total) bar.style.transform = `scaleX(${e.loaded / e.total})`; })
     .catch(() => null);
   if (!gltf) { load.querySelector('span').textContent = '3D model unavailable'; return; }
   const car = gltf.scene;
