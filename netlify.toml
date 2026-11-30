@@ -1,0 +1,10 @@
+# Plain static site: no build step, publish the repo root
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/models/*"
+  [headers.values]
+    Content-Type = "model/gltf-binary"
+    Cache-Control = "public, max-age=604800"
