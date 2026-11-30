@@ -77,7 +77,7 @@ function renderShell() {
   document.body.insertAdjacentHTML('beforeend', `
   <footer class="ftr">
     <div class="ftr-show"><div class="wrap">
-      <div class="ftr-big" data-reveal><span>Volkswagen Ignited.</span><span class="lit" aria-hidden="true">Volkswagen Ignited.</span></div>
+      <div class="ftr-big" data-reveal><span>Innovation never stops.</span><span class="lit" aria-hidden="true">Innovation never stops.</span></div>
       <p class="odo">You’ve driven <b id="odo">0.00</b> miles through this site <small>(1 pixel scrolled = 1 foot)</small></p>
     </div></div>
     <div class="ftr-main">
@@ -126,7 +126,7 @@ function renderShell() {
   initSearch(setMenu);
   savedCount();
 
-  // Footer headlights: the beams follow the cursor across "Volkswagen Ignited." (CSS sweeps them until the mouse moves)
+  // Footer headlights: the beams follow the cursor across "Innovation never stops." (CSS sweeps them until the mouse moves)
   const big = $('.ftr-big');
   big.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
