@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Volkswagen models: SUVs, sedans, EVs | Volkswagen</title>
+  <meta name="description" content="Compare every 2027 Volkswagen side by side. Starting prices shown up front for the Jetta, Taos, Tiguan, Golf GTI, Atlas, ID.4, ID. Buzz and more.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="models">
+<main id="main">
+  <section class="wrap page-head">
+    <p class="eyebrow" data-reveal>10 models · from $23,995</p>
+    <h1 class="words">Every Volkswagen, side by side.</h1>
+    <p class="lead" data-reveal style="--d:3;margin-top:24px">Filter by type, sort by price, and tick up to three to compare. No ZIP code required.</p>
+  </section>
+  <section class="wrap" style="padding-bottom:140px">
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Filter models"></div>
+      <label style="font-size:14px;display:flex;align-items:center;gap:10px">Sort
+        <select id="sort"><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option><option value="name">Name</option></select>
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div id="empty" hidden style="text-align:center;padding:80px 0">
+      <h2 style="font-size:40px">Your garage is empty.</h2>
+      <p class="lead" style="margin:16px auto 28px">Tap the heart on any model to save it here for later.</p>
+      <button class="btn btn-dark" onclick="document.querySelector('#chips [data-k=all]').click()">Browse all models</button>
+    </div>
+  </section>
+</main>
+
+<div class="tray" id="tray" role="region" aria-label="Compare selection">
+  <span id="tray-msg" aria-live="polite">0 selected</span>
+  <button class="btn btn-light" id="tray-go" style="height:44px">Compare now →</button>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Model comparison"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <h2 style="font-size:40px">Compare</h2>
+    <button class="icon-btn" id="drawer-close" aria-label="Close comparison" style="border:1.5px solid var(--line)">✕</button>
+  </div>
+  <div id="drawer-body"></div>
+</div></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

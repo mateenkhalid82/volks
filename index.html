@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volkswagen | Cars, SUVs &amp; EVs for the people</title>
+  <meta name="description" content="Explore the 2027 Volkswagen lineup: Atlas, Golf GTI, ID. Buzz, ID.4 and more. Prices shown up front, a 30-second model finder, and Carefree Coverage standard.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home" class="has-hero">
+<main id="main">
+
+  <!-- Hero slideshow (slides rendered from data.js) -->
+  <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured models">
+    <div class="hero-ctrl"><div class="wrap">
+      <button class="icon-btn" id="pause" aria-label="Pause slideshow">❚❚</button>
+      <div class="bars" id="bars"></div>
+    </div></div>
+    <div class="scroll-cue" aria-hidden="true">Scroll <i></i></div>
+  </section>
+
+  <!-- Drive-by lineup: vertical scroll slides cars sideways past their giant names -->
+  <section class="drive" id="drive" aria-label="Featured lineup">
+    <div class="drive-pin"><div class="drive-track" id="drive-track"></div></div>
+  </section>
+
+  <!-- By the numbers (facts from VW-case-study.md; model count and price come from data.js) -->
+  <section class="wrap stats" aria-label="Volkswagen by the numbers">
+    <div data-reveal><b class="big-num"><span data-count="10" id="stat-models">0</span></b><p>models in the 2026–27 lineup, gas and electric</p></div>
+    <div data-reveal style="--d:1"><b class="big-num"><small style="margin:0 4px 0 0">$</small><span data-count="23995" id="stat-from">0</span></b><p>starting price, shown up front. No ZIP needed</p></div>
+    <div data-reveal style="--d:2"><b class="big-num"><span data-count="600">0</span><small>+</small></b><p>dealers nationwide for test drives and service</p></div>
+    <div data-reveal style="--d:3"><b class="big-num"><span data-count="2">0</span><small>yrs</small></b><p>scheduled maintenance included with Carefree Coverage</p></div>
+  </section>
+
+  <!-- Lights on: a dark stage where only the light signature shows; scrolling switches it on and the beams reveal the launch (js/lights.js) -->
+  <section class="lights" id="lights" aria-label="The all-new 2027 Atlas Cross Sport">
+    <div class="lights-pin">
+      <p class="lights-hint">Keep scrolling. Lights on.</p>
+      <div class="beam beam-l" aria-hidden="true"></div><div class="beam beam-r" aria-hidden="true"></div>
+      <div class="flash" aria-hidden="true"></div>
+      <svg class="sig" viewBox="0 0 1000 360" aria-hidden="true">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+          <linearGradient id="housing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171b25"/><stop offset="1" stop-color="#06080c"/></linearGradient>
+          <radialGradient id="lens"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#e6eeff"/><stop offset=".75" stop-color="#7d93c9"/><stop offset="1" stop-color="#1a2236"/></radialGradient>
+          <radialGradient id="bloom"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#cfdcff" stop-opacity=".35"/><stop offset="1" stop-color="#cfdcff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="flareG"><stop offset="0" stop-color="#9fb8ff" stop-opacity="0"/><stop offset=".5" stop-color="#eef3ff"/><stop offset="1" stop-color="#9fb8ff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="reflG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe8ff" stop-opacity=".55"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g class="car-lines" fill="none">
+          <path d="M40 98 Q 500 18 960 98"/><path d="M110 262 Q 500 300 890 262"/><path d="M420 214 L 580 214 M440 236 L 560 236"/>
+        </g>
+        <!-- left headlight; js/lights.js adds the mirrored right one -->
+        <g id="hl-body" class="hl">
+          <path class="housing" d="M52 100 L 400 158 L 382 204 L 150 188 Q 86 176 52 100 Z"/>
+          <circle class="lens-base" cx="208" cy="160" r="22"/><circle class="lens-base" cx="296" cy="173" r="18"/>
+          <rect class="refl" x="150" y="225" width="200" height="135" filter="url(#soft)"/>
+        </g>
+        <g filter="url(#glow)" fill="none" stroke-linecap="round" stroke-linejoin="miter">
+          <g id="hl-light" class="hl">
+            <circle class="lens-core" cx="208" cy="160" r="20"/><circle class="lens-core" cx="296" cy="173" r="16"/>
+            <path class="drl" pathLength="1" d="M78 114 L 390 165 L 366 196"/>
+            <path class="amber" pathLength="1" d="M118 180 L 330 196"/>
+            <g class="leds"></g>
+          </g>
+          <path class="bar" pathLength="1" d="M464 178 L 404 178"/>
+          <path class="bar" pathLength="1" d="M536 178 L 596 178"/>
+          <g class="logo" transform="translate(465 143) scale(.7)"><circle cx="50" cy="50" r="46"/><path d="M29 12 50 58 71 12"/><path d="M10 33 31 85 50 62 69 85 90 33"/></g>
+        </g>
+        <g id="hl-fx" class="hl fx">
+          <circle class="bloom" cx="250" cy="166" r="120"/>
+          <ellipse class="flare" cx="250" cy="166" rx="230" ry="3.5"/>
+        </g>
+      </svg>
+      <div class="lights-copy">
+        <span class="tag-live">Coming soon</span>
+        <h2>The all-new 2027<br>Atlas Cross Sport.</h2>
+        <p>The most powerful Atlas Cross Sport ever. Redesigned outside, premium inside.</p>
+        <a class="btn btn-light" href="model.html?m=atlas-cross-sport">Get a first look <span class="arr">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Launch teaser -->
+  <section class="section"><div class="wrap teaser">
+    <div>
+      <span class="tag-live" data-reveal>Coming soon</span>
+      <h2 class="words">Wake up. The all-new 2027 Atlas Cross Sport is dropping.</h2>
+      <p class="lead" data-reveal style="--d:3;margin:24px 0 32px">The most powerful Atlas Cross Sport ever, and that’s just the beginning. Get a first look at its redesigned exterior and premium interior.</p>
+      <a class="btn btn-dark" href="model.html?m=atlas-cross-sport" data-reveal style="--d:4">See the Atlas Cross Sport <span class="arr">→</span></a>
+    </div>
+    <div class="ph clip"><img loading="lazy" src="https://images.unsplash.com/photo-1566347238520-e5140344cf0d?auto=format&fit=crop&w=1400&q=80" alt="Volkswagen Atlas Cross Sport"></div>
+  </div></section>
+
+  <!-- Recently viewed (filled from localStorage, hidden on first visit) -->
+  <section class="wrap" id="recent-wrap" hidden style="margin-bottom:80px">
+    <p class="eyebrow">Pick up where you left off</p>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <!-- Model rail -->
+  <section id="offers" style="padding-bottom:clamp(80px,10vw,140px)">
+    <div class="wrap rail-head">
+      <div><p class="eyebrow" data-reveal>The lineup</p><h2 class="words">Find the one that fits.</h2></div>
+      <div class="chips" id="rail-chips" role="group" aria-label="Filter models"></div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:10px">
+      <p style="color:var(--muted);font-size:14px">Prices are starting MSRP, shown for everyone. Enter a ZIP code only if you want local offers.</p>
+      <a class="link" href="models.html">Compare all models →</a>
+    </div>
+  </section>
+
+  <!-- Find your VW quiz -->
+  <section id="quiz" style="padding-bottom:clamp(80px,12vw,160px)"><div class="wrap">
+    <div class="quiz" data-reveal="zoom">
+      <div class="blob"></div>
+      <div style="position:relative">
+        <p class="eyebrow" style="color:var(--yellow)">30-second model finder</p>
+        <h2>Not sure where to start? Find your VW.</h2>
+        <p style="margin-top:20px;opacity:.75;max-width:380px">Three quick questions instead of a 60-link menu. No sign-up, no ZIP code.</p>
+      </div>
+      <div style="position:relative" aria-live="polite">
+        <div class="progress"><i class="on"></i><i></i><i></i></div>
+        <div class="step on" data-q="seats"><p class="q">How many seats do you need?</p>
+          <div class="opts"><button class="opt" data-v="5">Up to 5</button><button class="opt" data-v="7">6 or 7</button></div></div>
+        <div class="step" data-q="power"><p class="q">Gas or electric?</p>
+          <div class="opts"><button class="opt" data-v="gas">Gas</button><button class="opt" data-v="ev">Electric</button><button class="opt" data-v="any">Open to both</button></div></div>
+        <div class="step" data-q="want"><p class="q">What matters most?</p>
+          <div class="opts"><button class="opt" data-v="value">Best value</button><button class="opt" data-v="fun">Fun to drive</button><button class="opt" data-v="space">Space and tech</button></div></div>
+        <div class="step" data-q="done"><div id="quiz-result"></div><button class="link" id="quiz-restart" style="color:#fff;margin-top:8px">Start over</button></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- Why VW: sticky chapters -->
+  <section id="why" class="section" style="background:var(--surface)"><div class="wrap">
+    <p class="eyebrow" data-reveal>What goes into every Volkswagen</p>
+    <h2 class="words" style="max-width:860px;margin-bottom:80px">Engineered to make your drive easy, and a little more fun than it should be.</h2>
+    <div class="chapters">
+      <div class="chap-media">
+        <img class="on" src="https://images.unsplash.com/photo-1760713173223-59ef015ad368?auto=format&fit=crop&w=1200&q=80" alt="Volkswagen SUV with headlights on" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1690533681839-01c4d82d7c86?auto=format&fit=crop&w=1200&q=80" alt="Family sitting in the open trunk of a car" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1571872580550-5a0570339714?auto=format&fit=crop&w=1200&q=80" alt="Volkswagen steering wheel and digital cockpit" loading="lazy">
+      </div>
+      <div>
+        <div class="chap on" data-i="0"><p class="num">01 · Safety</p><h2>Drive with confidence.</h2>
+          <p>IQ.DRIVE® comes standard: Travel Assist, Adaptive Cruise Control, Active Blind Spot Monitor, Front Assist, Emergency Assist and Lane Assist.</p><a class="link" href="#">Explore IQ.DRIVE</a></div>
+        <div class="chap" data-i="1"><p class="num">02 · Value</p><h2>Shop smart.</h2>
+          <p>Lower cost of maintenance than the competition, plus 2 years of scheduled maintenance included with Carefree Coverage.</p><a class="link" href="#">Compare maintenance costs</a></div>
+        <div class="chap" data-i="2"><p class="num">03 · Tech</p><h2>Stay connected.</h2>
+          <p>Generative-AI enhanced voice control, wireless App-Connect, and the myVW app for remote access and vehicle insights.</p><a class="link" href="#">Explore connected features</a></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- Particle morph: cars made of photo-coloured particles that re-form as you scroll (js/morph.js) -->
+  <section class="morph" id="morph" aria-label="The lineup, reassembled">
+    <div class="morph-pin">
+      <canvas id="morph-canvas" aria-hidden="true"></canvas>
+      <p class="eyebrow morph-eyebrow">Reassembled for the people · move your cursor through it</p>
+      <div class="morph-caps" aria-live="polite">
+        <p class="morph-cap on"><b>Every VW starts here.</b><span>Since 1938, cars for the people. Scroll to build one.</span></p>
+        <p class="morph-cap"><b>Golf GTI</b><span>241 hp. The original hot hatch, sharpened.</span></p>
+        <p class="morph-cap"><b>Atlas</b><span>Seven seats, 5,000 lbs of towing, room for everyone.</span></p>
+        <p class="morph-cap"><b>ID. Buzz</b><span>The Bus, reborn electric. 0 to 60 in 6 seconds (AWD).</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento: offers, EV, coverage, gear -->
+  <section class="section"><div class="wrap">
+    <p class="eyebrow" data-reveal>Good to know</p>
+    <h2 class="words" style="margin-bottom:48px">Everything, at a glance.</h2>
+    <div class="bento">
+      <a class="tile img t-2x2" href="model.html?m=id-buzz" data-reveal>
+        <img loading="lazy" src="https://images.unsplash.com/photo-1768401627507-bde20567c0bf?auto=format&fit=crop&w=1400&q=80" alt="">
+        <p class="eyebrow" style="color:#fff;opacity:.8">Electric</p><h3>The ID. Buzz. The bus, electrified.</h3>
+        <span class="go">From $59,995 <span>→</span></span></a>
+      <div class="tile t-navy" data-reveal style="--d:1">
+        <p class="eyebrow" style="color:#fff;opacity:.6">ID.4 range</p>
+        <div class="big-num"><span data-count="291">0</span><small>mi</small></div>
+        <a class="go" href="model.html?m=id-4" style="color:#fff">EPA-estimated <span>→</span></a></div>
+      <div class="tile t-yellow" data-reveal style="--d:2">
+        <h3>Costco members save up to $1,250</h3><p>On the Atlas, on top of VW offers.</p>
+        <a class="go" href="model.html?m=atlas">See the Atlas <span>→</span></a></div>
+      <a class="tile img t-2x1" href="#" data-reveal style="--d:1">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1593941707874-ef25b8b4a92b?auto=format&fit=crop&w=1200&q=80" alt="">
+        <h3>2 years of Electrify America Pass+</h3><span class="go">EV ownership benefits <span>→</span></span></a>
+      <div class="tile" data-reveal style="--d:1">
+        <div class="big-num" style="color:var(--navy)"><span data-count="4">0</span><small>yrs</small></div>
+        <p>or 50,000 miles New Vehicle Limited Warranty</p></div>
+      <div class="tile" data-reveal style="--d:2">
+        <h3>Certified Pre-Owned</h3><p>100+ point inspection, 2-year warranty, CARFAX® report.</p>
+        <a class="go" href="#">Shop CPO <span>→</span></a></div>
+      <div class="tile t-2x1" data-reveal>
+        <h3>Programs for you</h3><p>First-time buyers, military, recent college grads and foreign professionals: special financing for life’s milestones.</p>
+        <a class="go" href="#">See purchase programs <span>→</span></a></div>
+      <div class="tile" data-reveal style="--d:1">
+        <h3>DriverGear</h3><p>Apparel and gear for drivers (and everybody else).</p>
+        <a class="go" href="#">Shop now <span>→</span></a></div>
+      <div class="tile" data-reveal style="--d:2">
+        <h3>Driver Access Program</h3><p>Up to $1,000 toward accessibility modifications.</p>
+        <a class="go" href="#">Learn more <span>→</span></a></div>
+    </div>
+  </div></section>
+
+  <!-- Shaped by the People -->
+  <section class="section people" id="people">
+    <div class="wrap">
+      <p class="eyebrow" style="color:rgba(255,255,255,.6)" data-reveal>Shaped by the People</p>
+      <h2 class="words" style="max-width:900px">We’re all writing the Volkswagen story together.</h2>
+      <p class="lead" data-reveal style="color:rgba(255,255,255,.75);margin-top:24px">Friends, surfboards, dogs and families. From the first Beetle landing in New York to the ID. Buzz in your driveway, there’s been a driver’s story in every single VW.</p>
+    </div>
+    <div class="marquee" id="marquee">
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1558337249-17a4dbae9146?auto=format&fit=crop&w=760&q=80" alt="Classic Volkswagen bus"><figcaption>The Bus, since 1950</figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=760&q=80" alt="Yellow Volkswagen van on a desert road"><figcaption>Road trips that became legends</figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1511125357779-27038c647d9d?auto=format&fit=crop&w=760&q=80" alt="Teal Volkswagen Beetle"><figcaption>The Beetle, the original people’s car</figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1565786089437-496904c48734?auto=format&fit=crop&w=760&q=80" alt="Red classic Golf"><figcaption>The hot hatch, invented here</figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1760044275059-c837e2a3a5da?auto=format&fit=crop&w=760&q=80" alt="Volkswagen ID. Buzz"><figcaption>The Bus, reborn electric</figcaption></figure>
+      <figure><img loading="lazy" src="https://images.unsplash.com/photo-1690533681839-01c4d82d7c86?auto=format&fit=crop&w=760&q=80" alt="Friends sitting in an open car trunk"><figcaption>Your story, next</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Owners -->
+  <section class="section" id="owners"><div class="wrap">
+    <p class="eyebrow" data-reveal>For owners</p>
+    <h2 class="words" style="max-width:760px">From “what does that light mean?” to “how does that work?”</h2>
+    <div class="owners" data-reveal>
+      <a href="#"><span class="ico" aria-hidden="true">↗</span><b>Schedule service</b><span>Online, 24/7</span></a>
+      <a href="#"><span class="ico" aria-hidden="true">↗</span><b>myVW app</b><span>Remote access, alerts, light scanner</span></a>
+      <a href="#"><span class="ico" aria-hidden="true">↗</span><b>Carefree Coverage</b><span>2 yrs maintenance, 3 yrs roadside</span></a>
+      <a href="#"><span class="ico" aria-hidden="true">↗</span><b>Manuals &amp; videos</b><span>Quick-start guides by model</span></a>
+      <a href="#"><span class="ico" aria-hidden="true">↗</span><b>Recalls</b><span>Look up by VIN</span></a>
+    </div>
+  </div></section>
+
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/morph.js"></script>
+<script src="js/lights.js"></script></body>
+</html>

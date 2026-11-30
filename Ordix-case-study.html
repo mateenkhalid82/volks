@@ -1,0 +1,1012 @@
+<meta charset="utf-8">
+<title>Ordix Motion Teardown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&family=Instrument+Serif&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: pastel "paper" page, 8-col feel; specimen board up top, then a long read with a sticky contents rail. */
+:root{
+  --paper:#EDE8E6; --ink:#47220E; --panel:#3B1A14; --on-panel:#EDE8E6;
+  --accent:#FFA125; --card:#FFFFFF; --muted:#7A5747; --line:rgba(71,34,14,.16);
+  --code-bg:#3B1A14; --code-fg:#F3E3D6;
+  --display:'Poppins',ui-sans-serif,system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --body:'Inter',ui-sans-serif,system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --spring-mini:linear(0,0.033 1.5%,0.142 3.3%,0.726 9.6%,0.946 12.5%,1.087 15.4%,1.13 16.9%,1.155 18.5%,1.163 20.3%,1.152 22.3%,1.015 32.1%,0.988 35.2%,0.975 38.4%,0.975 42.4%,1.004 58.1%,1);
+  --spring-hard:linear(0,0.01 0.7%,0.046 1.5%,0.192 3.2%,0.391 4.8%,0.954 8.8%,1.201 11%,1.347 13%,1.388 14%,1.41 15.1%,1.411 15.9%,1.4 16.8%,1.342 18.6%,1.256 20.3%,1.013 24.5%,0.913 26.7%,0.857 28.6%,0.831 30.6%,0.833 32.1%,0.851 33.7%,1.024 41.6%,1.055 43.8%,1.069 46%,1.061 49.3%,0.991 57.1%,0.972 61.4%,0.974 64.8%,1.011 76.7%,0.996 91.2%,1);
+  --bounce:linear(0,1.422 3.8%,1.661 5.2%,0.717 9%,0.564 10.4%,1.287 15.4%,0.81 20.6%,1.126 25.8%,0.917 31%,1.055 36.2%,0.964 41.4%,1.024 46.6%,0.984 51.8%,1.01 57%,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1C0E0A; --ink:#EDE8E6; --panel:#2E1611; --on-panel:#EDE8E6;
+  --card:#2A1813; --muted:#B79E92; --line:rgba(237,232,230,.14);
+  --code-bg:#120806; --code-fg:#F3E3D6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1C0E0A; --ink:#EDE8E6; --panel:#2E1611; --on-panel:#EDE8E6;
+  --card:#2A1813; --muted:#B79E92; --line:rgba(237,232,230,.14);
+  --code-bg:#120806; --code-fg:#F3E3D6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+::selection{background:var(--accent);color:#3B1A14}
+a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* Hero */
+.hero{padding-block:56px 40px;display:grid;gap:28px}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font:800 clamp(44px,8.6vw,118px)/.88 var(--display);letter-spacing:-.06em;text-transform:uppercase;margin:0;text-wrap:balance}
+.hero h1 .ow{display:inline-block;transition:letter-spacing .85s cubic-bezier(.51,.36,.7,1)}
+.hero .sub{font:400 clamp(28px,4vw,54px)/.95 var(--serif);letter-spacing:-.02em;margin:0;max-width:14em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;font:13px/1.4 var(--mono);color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-top:2px solid var(--ink);padding-top:14px;margin:48px 0 22px}
+.sec-head h2{font:800 clamp(30px,4.4vw,56px)/.9 var(--display);letter-spacing:-.06em;text-transform:uppercase;margin:0}
+.sec-head p{margin:0;font:400 22px/1.1 var(--serif);color:var(--muted);max-width:28em}
+
+/* Specimen grid */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.tile{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0;grid-column:span 4}
+.tile.w6{grid-column:span 6}.tile.w8{grid-column:span 8}.tile.w12{grid-column:span 12}
+.tile.dark{background:var(--panel);color:var(--on-panel)}
+.tile h3{margin:0;font:800 15px/1.1 var(--display);letter-spacing:-.03em;text-transform:uppercase}
+.tile .spec{font:12px/1.5 var(--mono);color:var(--muted);margin:0}
+.tile.dark .spec{color:#C9AFA2}
+.stage{flex:1;min-height:200px;border-radius:14px;background:var(--paper);display:grid;place-items:center;position:relative;overflow:hidden}
+.tile.dark .stage{background:rgba(0,0,0,.18)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:600 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:100px;padding:8px 12px;cursor:pointer}
+.chip:hover{background:var(--accent);border-color:var(--accent);color:#3B1A14}
+@media (max-width:900px){.tile,.tile.w6,.tile.w8{grid-column:span 12}}
+
+/* Palette */
+.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.sw i{display:block;height:76px}
+.sw div{padding:8px 10px;font:12px/1.35 var(--mono)}
+.sw b{display:block;font-weight:600}
+@media (max-width:640px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Type */
+.type-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:end}
+.t-poppins{font:800 clamp(40px,6vw,84px)/.88 var(--display);letter-spacing:-.06em;text-transform:uppercase}
+.t-serif{font:400 clamp(34px,5vw,70px)/.9 var(--serif);letter-spacing:-.01em}
+@media (max-width:640px){.type-row{grid-template-columns:1fr}}
+
+/* Original CTA, copied from style.css */
+.cta{--f:.95rem;position:relative;display:inline-block;border-radius:100px;padding:calc(1.2*var(--f)) calc(1.8*var(--f));
+  font:800 var(--f)/1 var(--display);letter-spacing:-.06em;text-transform:uppercase;color:#fff;background:#3B1A14;text-decoration:none;white-space:nowrap;transition:background .2s}
+.cta-border{position:absolute;inset:0;z-index:3;border:1.5px solid #3B1A14;border-radius:100px;pointer-events:none}
+.cta-bg{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none}
+.cta-bg>span{display:block;width:100%;height:100%;transform:translateY(105%);background:#EDE8E6;border-radius:50% 50% 0 0;
+  transition:transform .7s cubic-bezier(.31,.88,.52,1),border-radius .7s cubic-bezier(.31,.88,.52,1)}
+.cta-txt-wrap{position:relative;display:block;overflow:hidden;z-index:2;margin:calc(-1.2*var(--f)) calc(-1.8*var(--f));padding:calc(1.2*var(--f)) calc(1.8*var(--f));border-radius:inherit}
+.cta-txt>span{display:block;position:relative;transition:transform .8s cubic-bezier(.17,1,.32,1)}
+.cta-txt>span::after{content:attr(data-btn);position:absolute;top:220%;left:0;color:#47220E}
+.burst{position:absolute;top:50%;transform:translateY(-50%);overflow:visible;pointer-events:none;width:1.8em;height:4.2em}
+.burst.l{right:calc(100% - .15em)}.burst.r{left:calc(100% - .15em)}
+.burst line{fill:none;stroke:#FFA125;stroke-width:1.5;stroke-linecap:round;opacity:0}
+.cta:hover,.cta:focus-visible{background:#47220E;animation:squeeze .9s var(--spring-mini) both}
+.cta:hover .cta-bg>span,.cta:focus-visible .cta-bg>span{border-radius:0;transform:translateY(0);transition-duration:.7s,.9s}
+.cta:hover .cta-txt>span,.cta:focus-visible .cta-txt>span{transform:translateY(-220%)}
+.cta:hover .burst line,.cta:focus-visible .burst line{animation:snake .25s cubic-bezier(.52,.28,.94,.53) .25s forwards}
+@keyframes squeeze{0%{transform:scale3d(1,1,1);animation-timing-function:ease-in}18%{transform:scale3d(1.15,.84,1);animation-timing-function:var(--spring-mini)}100%{transform:scale3d(1,1,1)}}
+@keyframes snake{0%{opacity:1;stroke-dasharray:0 18;stroke-dashoffset:0}20%{opacity:1;stroke-dasharray:6.3 18;stroke-dashoffset:0}100%{opacity:0;stroke-dasharray:0 18;stroke-dashoffset:-9}}
+
+/* Line reveal */
+.lines{font:800 clamp(28px,3.4vw,46px)/.88 var(--display);letter-spacing:-.06em;text-transform:uppercase;padding:18px}
+.lines .serif-l{font:400 .62em/.9 var(--serif);letter-spacing:-.01em;text-transform:none;margin-top:.3em}
+.la{display:block;transform-origin:0 0;transform:translate3d(0,1.5em,0) scale3d(.8,1.9,1);opacity:0;transition:transform 2s var(--spring-mini),opacity .4s ease-in-out}
+.la:nth-child(2){transition-delay:.1s}.la:nth-child(3){transition-delay:.2s}.la:nth-child(4){transition-delay:.3s}
+.come-in .la{transform:none;opacity:1}
+
+/* Card squeeze */
+.pcard{width:140px;aspect-ratio:1/1.263;background:var(--card);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px;text-align:center;
+  font:400 20px/.9 var(--serif);color:var(--ink);transform:rotate(15deg);transition:transform .9s cubic-bezier(.23,1,.32,1);box-shadow:0 0 0 1px var(--line)}
+.pcard i{flex:1;width:100%;margin-bottom:10px;border-radius:8px;background:repeating-linear-gradient(135deg,#FFA125 0 10px,#ffc47a 10px 20px)}
+.pwrap.come-in{animation:csq .9s var(--spring-hard) both}
+.pwrap.come-in .pcard{transform:rotate(0)}
+@keyframes csq{0%{transform:scale3d(1,1,1) translate3d(0,0,0);animation-timing-function:ease-in}18%{transform:scale3d(.95,1.1,1) translate3d(0,-2em,0);animation-timing-function:var(--spring-hard)}100%{transform:scale3d(1,1,1) translate3d(0,-2em,0)}}
+
+/* Brush */
+.brush svg{position:absolute;inset:0;width:100%;height:100%}
+.brush .under{font:800 30px/.9 var(--display);letter-spacing:-.06em;text-transform:uppercase;text-align:center;color:var(--ink);padding:16px}
+input[type=range]{accent-color:#FFA125;width:100%}
+
+/* Squiggle */
+.sq{position:relative;display:inline-block;font:800 30px/1.2 var(--display);letter-spacing:-.06em;text-transform:uppercase;color:#FFA125;text-decoration:none;cursor:pointer}
+.sq svg{position:absolute;left:0;bottom:-.05em;width:100%;height:.35em;overflow:visible;pointer-events:none}
+.sq path{fill:none;stroke:var(--on-panel);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Letters */
+.letters{display:flex;font:800 clamp(34px,5.5vw,72px)/1 var(--display);letter-spacing:-.06em;text-transform:uppercase;color:var(--ink)}
+.letters span{display:inline-block;transform-origin:50% 15%;white-space:pre}
+.letters span.drop{animation:ldrop .9s var(--spring-hard) both}
+@keyframes ldrop{0%{transform:translate3d(0,-3em,0);opacity:0}30%{transform:translate3d(0,0,0) scale3d(1.29,.7,1);opacity:1;animation-timing-function:var(--bounce)}100%{transform:none;opacity:1}}
+
+/* Fan */
+.fan{position:relative;width:100%;height:220px}
+.fan .fc{position:absolute;left:50%;top:30px;width:92px;height:118px;margin-left:-46px;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);
+  font:400 14px/.95 var(--serif);display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:8px;color:var(--ink);
+  transition:transform .6s var(--spring-mini),opacity .3s;opacity:0;transform:scale(.85)}
+.fan .fc.on{opacity:1}
+
+/* Easing */
+.ease-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.ease{background:var(--paper);border-radius:14px;padding:12px;display:grid;gap:8px}
+.ease canvas{width:100%;aspect-ratio:1.5;display:block}
+.ease b{font:600 12px/1.2 var(--mono)}
+.ease .track{height:18px;position:relative}
+.ease .dot{position:absolute;left:0;top:2px;width:14px;height:14px;border-radius:50%;background:#FFA125}
+.ease.go .dot{left:calc(100% - 14px)}
+
+/* Timeline */
+.tl{display:grid;gap:0;border-top:1px solid var(--line)}
+.tl div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl span{font:600 13px/1.5 var(--mono);color:#C26E00}
+:root[data-theme="dark"] .tl span{color:#FFA125}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tl span{color:#FFA125}}
+
+/* Long read */
+.read{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;margin-top:16px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);max-height:calc(100vh - 32px);overflow:auto;font:13px/1.35 var(--body);padding-bottom:16px}
+.toc b{display:block;font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.toc a{display:block;padding:6px 0 6px 12px;border-left:2px solid var(--line);text-decoration:none;color:var(--muted)}
+.toc a.act{border-left-color:#FFA125;color:var(--ink);font-weight:600}
+@media (max-width:900px){.read{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}.toc nav{display:flex;flex-wrap:wrap;gap:6px}.toc a{border:1px solid var(--line);border-radius:100px;padding:5px 10px}}
+
+.md{min-width:0;max-width:820px}
+.md h2{font:800 clamp(28px,3.6vw,44px)/.92 var(--display);letter-spacing:-.06em;text-transform:uppercase;margin:64px 0 18px;padding-top:14px;border-top:2px solid var(--ink);text-wrap:balance;scroll-margin-top:16px}
+.md h2:first-child{margin-top:0}
+.md h3{font:400 30px/1 var(--serif);margin:36px 0 10px;scroll-margin-top:16px}
+.md p,.md li{max-width:68ch}
+.md hr{display:none}
+.md strong{font-weight:600}
+.md code{font:13px/1.4 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+.md pre{background:var(--code-bg);color:var(--code-fg);border-radius:16px;padding:18px;overflow-x:auto;font:13px/1.55 var(--mono)}
+.md pre code{background:none;border:0;padding:0;color:inherit;overflow-wrap:normal}
+.tbl{overflow-x:auto;margin:16px 0;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.md table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.md th{font:600 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;background:var(--paper)}
+.md th,.md td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.md tr:last-child td{border-bottom:0}
+.md td code{white-space:nowrap}
+.foot{margin:80px 0 40px;padding-top:16px;border-top:2px solid var(--ink);font:13px/1.5 var(--mono);color:var(--muted)}
+
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Case study · ordix.org · motion &amp; interaction teardown</div>
+    <h1>Every spring, stroke<br>and squeeze on <span class="ow" id="ow">Ordix</span></h1>
+    <p class="sub">A logistics site that moves like a cartoon, taken apart value by value</p>
+    <div class="meta">
+      <span><b>Source</b> live HTML, CSS, JS + 110 s screen recording</span>
+      <span><b>Reviewed</b> 27 Nov 2026</span>
+      <span><b>Stack</b> anime.js 4.4.1 · Snap.svg · Swiper 11</span>
+      <span><b>Built by</b> Vahrushev Branding &amp; Design</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="spec-h">
+    <div class="sec-head"><h2 id="spec-h">Live specimens</h2><p>The site's real CSS, running here. Hover, press and drag.</p></div>
+    <div class="board">
+
+      <div class="tile w8">
+        <h3>Palette</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#EDE8E6"></i><div><b>--pastel</b>#EDE8E6<br>Page paper</div></div>
+          <div class="sw"><i style="background:#47220E"></i><div><b>--brown</b>#47220E<br>Text</div></div>
+          <div class="sw"><i style="background:#3B1A14"></i><div><b>--brown-bg</b>#3B1A14<br>Panels, buttons</div></div>
+          <div class="sw"><i style="background:#FFA125"></i><div><b>--orange</b>#FFA125<br>Accent, strokes</div></div>
+          <div class="sw"><i style="background:#FFFFFF"></i><div><b>--white</b>#FFFFFF<br>Cards, navbar</div></div>
+        </div>
+        <p class="spec">Plus a 117 px grain tile (color-dodge, 0.26 opacity) over the hero. No shadows anywhere.</p>
+      </div>
+
+      <div class="tile">
+        <h3>Pill button hover</h3>
+        <div class="stage" style="min-height:160px">
+          <a class="cta" href="#spec-h" onclick="return false">
+            <span class="cta-border"></span><span class="cta-bg"><span></span></span>
+            <span class="cta-txt-wrap"><span class="cta-txt"><span data-btn="Request an audit">Request an audit</span></span></span>
+            <svg class="burst r" viewBox="0 0 18 42"><line x1="2" y1="10.8" x2="10" y2="6.1"/><line x1="6" y1="21" x2="12.3" y2="21"/><line x1="2" y1="31.2" x2="10" y2="35.9"/></svg>
+            <svg class="burst l" viewBox="0 0 18 42"><line x1="16" y1="10.8" x2="8" y2="6.1"/><line x1="12" y1="21" x2="5.7" y2="21"/><line x1="16" y1="31.2" x2="8" y2="35.9"/></svg>
+          </a>
+        </div>
+        <p class="spec">Squeeze 1.15×0.84 · fill rises 0.7 s · text rolls −220 % in 0.8 s · bursts at +0.25 s</p>
+      </div>
+
+      <div class="tile w12">
+        <h3>Type pairing</h3>
+        <div class="type-row">
+          <div class="t-poppins">Logistics costs are rising</div>
+          <div class="t-serif">But you don't clearly see where the losses occur</div>
+        </div>
+        <p class="spec">Poppins 800, −0.06em, uppercase, line-height 0.85–0.9 · Instrument Serif 400, −0.01em · base size 1.25vw (24 px at 1920)</p>
+      </div>
+
+      <div class="tile w6">
+        <h3>Line reveal</h3>
+        <div class="stage" id="lineStage"><div class="lines" id="lines">
+          <span class="la">We deliver</span><span class="la">logistics</span><span class="la">optimization</span><span class="la serif-l">Where hidden costs become visible savings</span>
+        </div></div>
+        <div class="ctrl"><button class="chip" id="lineBtn" type="button">Replay</button></div>
+        <p class="spec">From translateY 1.5em, scale(0.8, 1.9) → rest · 2 s spring-mini · 100 ms per line</p>
+      </div>
+
+      <div class="tile w6">
+        <h3>Card arrival squeeze</h3>
+        <div class="stage" style="min-height:270px;padding-top:40px"><div class="pwrap" id="pwrap"><div class="pcard"><i></i>Trucks leave partially empty</div></div></div>
+        <div class="ctrl"><button class="chip" id="cardBtn" type="button">Replay</button></div>
+        <p class="spec">Tilt 15° → 0 on scroll, then squash 0.95×1.1 and lift 2em · 0.9 s spring-hard</p>
+      </div>
+
+      <div class="tile w6 brush">
+        <h3>Brush-stroke wipe</h3>
+        <div class="stage" style="min-height:260px">
+          <div class="under">Most companies lose 5–20% of their logistics budget</div>
+          <svg viewBox="0 0 475 600" preserveAspectRatio="none" aria-hidden="true"><path id="brushPath" fill="none" stroke="#FFA125" stroke-linecap="round" stroke-linejoin="round"
+          d="M-1.94,575.89c61.12,11.99,195.88,23.52,303.61,2.64c82.34-15.96,149.78-54.97,146.53-80.52c-4.14-32.56-170-55.69-245.53-54.12c-62.41,1.29-192.15,28.3-192.73,43.56c-0.58,15.2,111.63,39.34,187.45,43.56c122.56,6.82,166.62-22.24,187.45-35.64c9.41-6.05,72.93-46.92,66-87.12c-5.48-31.81-66.65-49.8-225.73-84.48c-55.82-12.17-125.11-21.6-168.97,6.6c-7.12,4.58-35.03,22.52-31.68,38.28c7.13,33.6,149.56,25.66,231.01,21.12c105.38-5.87,138.54-19.43,162.37-44.88c6.89-7.37,37.62-40.2,31.68-76.56c-11.37-69.65-151.12-114.93-264.01-93.72c-76.26,14.33-160.95,41.67-155.77,60.72c3.58,13.16,56.32,27.68,204.61,29.04c89.11,0.82,125.1-0.66,165.01-27.72c11.71-7.94,54.12-36.7,52.8-72.6C449.79,99.54,307.22,36.7,182.87,45.22C108.64,50.31,20.5,53.14,21.82,99.34c2.64,58.08,160.62,30.46,204.61,30.36C359.62,129.41,390.18,83.98,402,74.26c15.14-12.45,38.54-31.69,34.32-48.84C427.86-8.96,314.75-8.93,236.99-8.9C173.27-8.88,102.95-4.51,27.1,6.94"/></svg>
+        </div>
+        <label class="spec" for="brushRange">Scroll progress: <span id="brushVal">0.00</span></label>
+        <input id="brushRange" type="range" min="0" max="1" step="0.01" value="0">
+        <p class="spec">dasharray = length × p · stroke-width = 40 + 80 × p · the original path from card 1</p>
+      </div>
+
+      <div class="tile w6 dark">
+        <h3>Squiggle underline</h3>
+        <div class="stage" style="min-height:180px;gap:18px;align-content:center">
+          <a class="sq" href="#spec-h" onclick="return false">Who we are<svg viewBox="0 0 150 10" preserveAspectRatio="none"><path/></svg></a>
+          <a class="sq" href="#spec-h" onclick="return false">Testimonials<svg viewBox="0 0 150 10" preserveAspectRatio="none"><path/></svg></a>
+        </div>
+        <p class="spec">One of 4 hand-drawn paths, picked at random, never twice in a row · draws 0.5 s cubic-bezier(.65,0,.35,1) · exits off the far end in 0.35 s</p>
+      </div>
+
+      <div class="tile w6">
+        <h3>Falling letters</h3>
+        <div class="stage"><div class="letters" id="letters" aria-label="Who it's for"></div></div>
+        <div class="ctrl"><button class="chip" id="letterBtn" type="button">Replay</button></div>
+        <p class="spec">Each letter is sticky from a different height (10–90 dvh), lands with squash 1.29×0.7 and a bounce</p>
+      </div>
+
+      <div class="tile w6">
+        <h3>Card fan (5 scroll steps)</h3>
+        <div class="stage"><div class="fan" id="fan"></div></div>
+        <div class="ctrl"><button class="chip" id="fanPrev" type="button">Step back</button><button class="chip" id="fanNext" type="button">Next step</button><span class="spec" id="fanStep">Step 0 / 5</span></div>
+        <p class="spec">Only CSS variables change per step (--no, --card-rotate, --card-position-y) · transform 0.6 s spring-mini</p>
+      </div>
+
+      <div class="tile w12">
+        <h3>Easing curves</h3>
+        <div class="ease-grid" id="eases"></div>
+        <div class="ctrl"><button class="chip" id="easeBtn" type="button">Play all</button></div>
+      </div>
+
+      <div class="tile w12 dark">
+        <h3>What the recording shows</h3>
+        <div class="tl">
+          <div><span>0:00–0:08</span>Hero at rest. Navbar pill, vertical SCROLL ticker, orange cursor dot.</div>
+          <div><span>0:08–0:11</span>First scroll: an orange brush stroke paints over the hero, a pastel stroke covers it.</div>
+          <div><span>0:11–0:30</span>Five problem cards stack, each untwisting from its tilt and squeezing as it lands.</div>
+          <div><span>0:30–0:34</span>Dark panel grows rounded corners: "We optimize what already works".</div>
+          <div><span>0:34–0:42</span>How It Works: heading pinned, four cards stack, each erased by a thick orange stroke.</div>
+          <div><span>0:42–0:46</span>Who It's For: letters drop in, then five cards fan out.</div>
+          <div><span>0:46–0:52</span>"Why not do it internally?": five huge lines get hand-drawn underlines.</div>
+          <div><span>0:52–0:56</span>Who We Are: words pop in one by one beside the CEO photo.</div>
+          <div><span>0:56–1:06</span>Testimonials: cards fly in tilted, lean while dragged, lift on hover.</div>
+          <div><span>1:06–1:16</span>Prefooter guy points at the big button, footer slides up under a brown stroke.</div>
+          <div><span>1:16–1:50</span>Scroll back up, then a reload: the navbar widens from a logo-only pill.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section aria-labelledby="full-h">
+    <div class="sec-head"><h2 id="full-h">Full teardown</h2><p>Every value, section by section.</p></div>
+    <div class="read">
+      <aside class="toc"><b>Contents</b><nav id="toc"></nav></aside>
+      <article class="md" id="md"><noscript>This section needs JavaScript to render.</noscript></article>
+    </div>
+  </section>
+
+  <footer class="foot">Analysis of ordix.org for learning purposes. Ordix name, artwork and copy belong to their owners. Values taken from style.css?v=11 and common.js?v=16.</footer>
+</div>
+
+<script type="text/markdown" id="src">## 1. Executive summary
+
+Ordix is a **one-page scroll story** for a logistics consultancy. It is hand-coded (no framework, no CMS front end) with **anime.js 4**, **Snap.svg**, **Swiper 11** and a ~83 KB custom script.
+
+The whole site rests on four ideas:
+1. **Cartoon characters on video.** A man in an orange suit (hero, pointing guy, prefooter guy, loader runner, logo animation), plus flat illustrations on cards.
+2. **Brush strokes as transitions.** Huge SVG paths with a thick stroke "paint" over the screen as you scroll (hero → section 2, card stack, How-It-Works cards, footer).
+3. **Squash-and-stretch springs.** Almost everything lands with a CSS `linear()` spring: lines of text start `scale3d(0.8, 1.9)` and pop to `1,1`; cards squash `0.95 × 1.1` then settle; buttons squeeze `1.15 × 0.84` on hover.
+4. **Sticky scrolling scenes.** Sections pin (`position: sticky`) while cards stack, letters drop in, or a fan of cards deals itself.
+
+The palette is only five colours: pastel paper, dark brown, orange, white and a darker brown for panels.
+
+---
+
+## 2. Technology stack
+
+| Layer | What | Notes |
+|---|---|---|
+| Markup | Static PHP shell, page body fetched by AJAX | `/index.php?ajaxRequest=true&url=<path>` → injected into `#siteContent` |
+| Routing | `history.pushState` on every `.magic-link` | Custom SPA router; `popstate` reloads the body |
+| Animation | **anime.js 4.4.1** (`anime.animate`, `anime.stagger`) | Menus, loader, table lines, cursor picture |
+| SVG morph | **Snap.svg** + `bezier-easing` | Preloader blob shapes |
+| Slider | **Swiper 11** | Testimonials, `freeMode`, `grabCursor` |
+| Fonts | Google Fonts: **Poppins 700/800**, **Instrument Serif 400** | `display=swap` |
+| Video | HEVC `.mov` (Safari, alpha) + `.webm` (others, alpha) | Transparent-background character videos |
+| Images | `.avif` cards, `.png` How-It-Works, `.jpg` testimonials | |
+| Analytics | GA4 (`G-J8H7D3NDJ1`) with Consent Mode v2 default **denied**, Cloudflare Insights | |
+| Scroll | **Custom lerp scroll** (no Lenis/Locomotive) | See 5.3 |
+
+---
+
+## 3. What the recording shows (timeline)
+
+| Time *(video)* | What happens |
+|---|---|
+| 0:00–0:08 | Hero at rest. The navbar pill is centred. The **SCROLL** ticker runs at the bottom left. The cursor dot is orange. |
+| ~0:06 | Hovering the navbar: the **MENU** and **REQUEST AN AUDIT** buttons fade; the hovered button squeezes. |
+| 0:08–0:11 | First scroll: an **orange brush stroke** paints across the hero (zig-zag path), then a pastel stroke covers it, revealing "LOGISTICS COSTS ARE RISING". |
+| 0:11–0:30 | **Problem card stack.** 5 white cards (Trucks / Packaging / Pallets / Printed materials / Paper processes) rise one at a time, tilted (15°, −10°, 15°, −20°, 20°) and straightening as they arrive; an orange or brown brush paints over the old card. |
+| ~0:30 | "Most companies lose 5–20%…" sticky summary. |
+| 0:30–0:34 | A dark-brown rounded panel scales in: "WE OPTIMIZE WHAT ALREADY WORKS" with the pointing-guy video and an orange hand-drawn loop + arrow drawn by scroll. |
+| 0:34–0:42 | **How It Works.** Heading pinned on the left; 4 dark-brown cards stack on the right, each wiped off by a thick orange brush as the next one arrives. |
+| 0:42–0:46 | **Who It's For.** Giant letters "WHO IT'S FOR" drop from different heights and land with a bounce; then 5 white cards **deal out like a hand of cards**. |
+| 0:46–0:52 | **"So, why not do it internally?"** Desk illustration video; 5 huge lines (NO TIME, NO OUTSIDE BENCHMARK…) each get an orange squiggle underline drawn by scroll. |
+| 0:52–0:56 | **Who We Are.** Orange "WHO WE ARE" words pop in one by one; CEO photo; orange loop + arrow drawn. |
+| 0:56–0:66 | **Testimonials** on dark brown: the levitating yoga man; orange cards fly in tilted; **drag/swipe** tilts all cards; **hover** lifts and rotates a card and reveals the photo with a brush-stroke mask. |
+| 0:66–0:72 | **Prefooter.** The guy video plays and points to a big **REQUEST AN AUDIT** button; orange "burst" lines on hover. |
+| 0:72–0:76 | **Footer** slides up with a brown brush stroke over orange. |
+| 0:76–0:92 | Scrolls back up: animations play in reverse (scroll-linked ones) or reset when scrolling up (`data-recovery-comein='up'`). |
+| ~0:96–1:50 | Page reload: the navbar starts as a small white pill holding only the logo and **widens** to full; the hero video plays the guy turning to point at "OPTIMIZATION" while the word's letter-spacing tightens. |
+
+---
+
+## 4. Design tokens
+
+### 4.1 Colour (exact, from `:root`)
+
+| Token | Hex | Used for |
+|---|---|---|
+| `--pastel` | `#EDE8E6` | Page background, light paper |
+| `--brown` | `#47220E` | Body text, headings, outlines |
+| `--brown-bg` | `#3B1A14` | Dark panels, filled buttons, menu-open navbar, footer stroke |
+| `--orange` | `#FFA125` | Accent: cursor, brush strokes, testimonial cards, footer, loader bar, text selection |
+| `--white` | `#FFFFFF` | Navbar, problem cards, Who-It's-For cards |
+| `--grey` | `#D9D9D9` | Unused on home |
+| `theme-color` meta | `#2F0610` | Mobile browser chrome |
+| Fader overlay | `/img/shader-offset2.webp`, 117 px tile, `mix-blend-mode: color-dodge`, opacity 0.26 (hero) / 0.56 (menu open) | A grain/noise texture |
+| `::selection` | `--orange` | |
+| Nav divider | `#462721` | 1 px line between dropdown items |
+
+### 4.2 Typography
+
+| Class | Font | Weight | Letter-spacing | Case |
+|---|---|---|---|---|
+| `.poppins-extrabold` | Poppins | 800 | **−0.06em** | UPPERCASE |
+| `.poppins-bold` | Poppins | 700 | −0.06em | UPPERCASE |
+| `.instrument-serif-regular` | Instrument Serif | 400 | −0.01em | as written |
+
+Base: `* { font-size: var(--font-size) }` with `--font-size: 1.25vw` (landscape) / `3.5vw` (portrait). **Every size is in `em` of that base**, so the whole layout scales with the window width.
+
+| Element | Size (em) | ≈ px @1920 | Line-height |
+|---|---|---|---|
+| Hero H1 "WE DELIVER…" | 4.95 | 119 | 0.88 |
+| Hero sub (serif) | 3.5 | 84 | 0.9 |
+| "LOGISTICS COSTS ARE RISING" | 5 | 120 | 0.85 |
+| Its serif side note | 0.49 of H2 | 59 | 0.8 |
+| Card title (serif) | `7dvh` | ~73 | 0.9 |
+| Card descriptor | `1.7dvh` | ~18 | 0.9 |
+| "Most companies lose 5–20%…" | 3.8 | 91 | 0.85 |
+| "WE OPTIMIZE WHAT ALREADY WORKS" | 7.7 | 185 | 0.9 |
+| "No need to…" list (serif) | 2.3 | 55 | — |
+| Services list | 1 | 24 | 1.1 |
+| "HOW IT WORKS" | 7.3 | 175 | 0.8 |
+| How-It-Works card head (serif) | 4 | 96 | — |
+| "WHO IT'S FOR" | 8.7 | 209 | — |
+| Who-It's-For card head (serif) | 2 | 48 | 0.9 |
+| "NO TIME" etc. | 5.5 | 132 | 0.8 |
+| "WHO WE ARE" | 11.5 | 276 | 0.85 |
+| "WHAT CLIENTS SAY…" | 6.5 | 156 | 0.9 |
+| Testimonial name (serif) | 3 | 72 | — |
+| Footer section title (serif) | 3 (landscape) | 72 | 1.1 |
+| CTA button | `0.72rem` | 11.5 | 1 |
+| Navbar buttons | `0.78rem` | 12.5 | 1 |
+| Prefooter CTA | `1.2rem` × 1.7 | ~33 | 1 |
+
+**Pattern:** a heavy, tightly-tracked UPPERCASE Poppins headline next to a soft, lowercase Instrument Serif line. This contrast is the brand's voice.
+
+### 4.3 Grid
+
+An **8-column** grid (7 in portrait) driven by CSS variables:
+
+```css
+--content-margins: 0.781vw;   /* 15px @1920 */
+--grid-col-gap:    0.546vw;   /* 10.5px */
+--grid-col-width:  calc(var(--body-width)/8 - var(--grid-col-gap) - var(--content-margins)*2/8 + var(--grid-col-gap)/8);
+--w-x1 … --w-x8:   n columns + (n-1) gaps
+--lft-x1 … --lft-x8: left offset of column n
+```
+Most text blocks sit at `margin-left: var(--lft-x2)` with `width: var(--w-x6)`, so content starts at column 2. A debug overlay `.grid-grid` exists in the DOM (invisible).
+
+### 4.4 Easing library (all in `:root`)
+
+| Token | Curve | Where it's used |
+|---|---|---|
+| `--ease-spring-mini` | `linear()` spring, ~16% overshoot, settles by ~60% | Text line reveals (2 s), card fan (0.6 s), card hover (0.8 s), button squeeze, cookie box |
+| `--ease-spring-hard` | `linear()` spring, ~41% overshoot | Card squeeze, letters, "Who we are", testimonials fly-in (1.4 s), input focus |
+| `--ease-spring` | `linear()` spring, ~30% overshoot | Defined, spare |
+| `--ease-bounce` | `linear()` bounce (1.66 peak) | How-It-Works card land, letter land |
+| Button fill | `cubic-bezier(0.31, 0.88, 0.52, 1)` | 0.7 s fill rise |
+| Button text roll | `cubic-bezier(0.17, 1, 0.32, 1)` | 0.8 s text swap |
+| Squiggle draw | `cubic-bezier(.65, 0, .35, 1)` 0.5 s / erase `ease-in` 0.35 s | Underline links |
+| Menu | `outElastic(1, 0.4)` open height, `inOutQuint` width, `outElastic(0.65, 0.6)` items, `inOutCubic` close | Navbar |
+| Plus the full Penner set | `--ease-in-quad` … `--ease-in-out-circ` | Helpers |
+
+Full spring curves (copy as-is):
+```css
+--ease-spring-mini: linear(0,0.033 1.5%,0.142 3.3%,0.726 9.6%,0.946 12.5%,1.087 15.4%,1.13 16.9%,1.155 18.5%,1.163 20.3%,1.152 22.3%,1.015 32.1%,0.988 35.2%,0.975 38.4%,0.975 42.4%,1.004 58.1%,1);
+--ease-spring-hard: linear(0,0.01 0.7%,0.046 1.5%,0.192 3.2%,0.391 4.8%,0.954 8.8%,1.201 11%,1.347 13%,1.388 14%,1.41 15.1%,1.411 15.9%,1.4 16.8%,1.342 18.6%,1.256 20.3%,1.013 24.5%,0.913 26.7%,0.857 28.6%,0.831 30.6%,0.833 32.1%,0.851 33.7%,1.024 41.6%,1.055 43.8%,1.069 46%,1.061 49.3%,0.991 57.1%,0.972 61.4%,0.974 64.8%,1.011 76.7%,0.996 91.2%,1);
+--ease-bounce: linear(0,1.422 3.8%,1.661 5.2%,0.717 9%,0.564 10.4%,1.287 15.4%,0.81 20.6%,1.126 25.8%,0.917 31%,1.055 36.2%,0.964 41.4%,1.024 46.6%,0.984 51.8%,1.01 57%,1);
+```
+
+### 4.5 Shape
+
+| Thing | Radius |
+|---|---|
+| Navbar pill | `1.6rem` |
+| All buttons | `100px` (full pill) |
+| Problem cards / How-It-Works cards | `1.5em` (36 px) |
+| Who-It's-For cards | `1.1em` |
+| Testimonial cards | `1.2em` |
+| CEO photo | `1.9em` |
+| Dark panels (We Optimize, Testimonials) | grows `0 → 5em` on scroll |
+| Footer | grows `0 → 3.5em` on scroll (top corners only) |
+| Inputs | `100px`; textarea `1.5em` |
+
+No drop shadows anywhere. Depth comes from rotation, scale and overlap.
+
+---
+
+## 5. Global systems
+
+### 5.1 Preloader (first visit only)
+- Full-screen `.loader-layout` (z 20).
+- A **running-man video** (`running-loader.webm`, alpha, `50vmin` tall) runs along an **orange progress bar** (`0.5vw` tall) at the vertical centre.
+- Counts every `.magic-preload` image/video on the page. The bar moves `translateX(-110% → -45%)` as assets load (CSS `transition: transform linear 0.3s`), and a big orange counter (`4em`) shows **0–55 %**.
+- When loading reaches 55 %: 330 ms delay, then **1000 ms linear** both for the counter (55 → 100 %) and for the bar to `0%`.
+- Then the bar fades, the runner exits `translateX(0 → 75%)` in **400 ms linear** and pauses; the counter fades in 150 ms; the loader hides after **1800 ms**.
+- The cursor shows "Loading..." text in orange and blinks (`cursorPreloaderAnim2`, 0.4 s) until the loader is done.
+- Timeline after load: loader closes at **+1100 ms**, page animations start at **+1900 ms**, cookie banner at **+5900 ms** (desktop) / **+7000 ms** (mobile).
+
+### 5.2 Page transition: the 3-layer swoosh
+Used on every internal link after the first visit (`.magic-link` → AJAX).
+- Three SVG blobs, each `3 × viewport-height` wide, stacked: **white** (`.pbg-3`), **orange** (`.pbg-2`), **dark brown** (`.pbg-1`, extended with a solid `::after`).
+- Each blob is a Snap.svg path that **morphs** through 3 shapes (rounded-left pill → square → concave curve) while moving.
+- **Open (cover):** each layer `translateX(100vw + 0.5vh → −0.511vh)`, **1070 ms `outSine`**, staggered **90 ms** (white, then orange, then brown). Morph forward at 1170 ms, `mina.easeout`.
+- **Close (reveal):** reverse direction, **1070 ms `inOutSine`**, stagger **100 ms** then **230 ms**, morph backward `mina.easeinout`.
+- Minimum loader time `P = 1400 ms`. Scroll is locked (`ht.disable()`) while it runs.
+
+### 5.3 Smooth scroll engine (class `mt`)
+A custom lerp scroller. Wheel and touch are intercepted (`preventDefault`) and the page is moved with `window.scrollTo` every frame.
+
+| Setting | Value |
+|---|---|
+| Lerp factor (normal) | **0.08** per frame |
+| Lerp factor (anchor links) | **0.035** (slower, cinematic) |
+| Wheel multiplier | 1.8 |
+| Touch multiplier | 4.5 |
+| Delta curve | `|Δ|^0.9 × viewportFactor`, capped at **16 % of viewport height** per wheel tick |
+| Viewport factor | `innerHeight / 900`, clamped 0.75–2.2 |
+| Stops when | the remaining distance is < 0.5 px |
+| Ctrl+wheel | passed through (browser zoom) |
+| Horizontal areas | `data-custom-scroll-axis="horizontal"` lets native sideways swipe through (testimonials) |
+
+While moving, `<html>` gets class `scrolling`. Every frame it calls the animation engine (5.4).
+
+### 5.4 Scroll-driven animation engine (`.prlx`)
+Any element with class `prlx` is animated by **scroll progress `r` from 0 to 1**, configured with `data-*` attributes:
+
+| Attribute | Meaning |
+|---|---|
+| `data-begin` / `data-end` | Where the progress starts/ends. `%` of viewport (default 0% / 100%), or px, vh, vw |
+| `data-someonesborders=".sel"` | Measure the range on **another** element (a hidden tracker div) |
+| `data-parentborders` | Measure on the closest ancestor |
+| `data-beginfrombottom`, `data-enduptotop` | Use the element's bottom edge / top edge |
+| `data-reverse="true"` | Progress runs 1 → 0 |
+| `data-translate="x,y,z"` | `translate3d` × r |
+| `data-rotate="x,y,z,deg"` | `rotate3d` × r |
+| `data-scale="x,y,z"` | `scale3d(1 + (s-1)·r)` |
+| `data-skew`, `data-opacity`, `data-opacitystart` | |
+| `data-width/-from`, `data-height/-from` | |
+| `data-borderradius` / `-from` | Animated radius |
+| `data-inset` | Animated `clip-path: inset()` |
+| `data-fontblur` | Blur text via `text-shadow` |
+| `data-path-paint` + `data-tracker` + `data-trackerfrom/to` + `data-min-stroke/max-stroke` | Brush stroke drawn by scroll (5.6) |
+| `data-texttyping` | Scrambled-letter typing effect (`/ - \ |` spinner) |
+| `data-pixelation` | Canvas pixelate-in of an image |
+| `data-spliteandanimate` | Split into lines, then animate when it comes in |
+| `data-mobile="false"`, `data-portrait="false"`, `data-minwidth` | Turn off per device |
+| `data-mirror` | Animate symmetrically around the viewport centre |
+
+Sections with `.section-prlx` are hidden (`opacity 0`, `pointer-events none`) when completely off-screen, which saves paint time.
+
+### 5.5 "Come-in" one-shot triggers
+When a `.prlx` element's range is first entered, it gets class **`come-in`**, which starts CSS transitions/keyframes. With `data-recovery-comein="up"` the class is **removed when you scroll back up past it**, so the animation replays next time you scroll down.
+
+**The signature line reveal** (used for hero lines, headings, lists):
+```css
+.line-animation{
+  transform-origin:0 0;
+  transform:translate3d(0,1.5em,0) scale3d(0.8,1.9,1); opacity:0;
+  transition:transform 2s var(--ease-spring-mini), opacity .4s ease-in-out;
+}
+.line-animation:nth-child(n){ transition-delay: calc(var(--start-delay) + (n-1)*0.1s); }
+.come-in .line-animation{ transform:none; opacity:1; }
+```
+The text starts **squashed thin and stretched tall** (0.8 × 1.9), 1.5em low, and springs to normal. Each line is 100 ms behind the one above.
+
+### 5.6 Path-paint: the brush strokes
+Class `ne`: an SVG `<path>` (`fill:none`, `stroke-linecap:round`) whose
+- `stroke-dasharray = (length × progress) totalLength`, so it draws along the path, and
+- `stroke-width = minStroke + (maxStroke − minStroke) × progress`, so **the brush gets fatter as it draws** and ends up covering the whole area.
+
+The paths are big zig-zags (`viewBox 0 0 1320 670`, `preserveAspectRatio="none"`), so a stroke of ~120–210 units fills the screen. Each one has a separate **portrait** path for mobile.
+
+| Where | Colour | Stroke (min→max) | Range |
+|---|---|---|---|
+| Hero → section 2, layer 1 | orange | 10 → 120 | 100 % of the hero tracker |
+| Hero → section 2, layer 2 | pastel | 10 → 210 | 110 % → 120 % |
+| Problem cards (over the previous card) | orange / brown alternating | 40 → 120 | while the next card arrives |
+| How-It-Works cards | orange | 12 → 100, **runs 1 → 0** (erases) | per card |
+| Loops/arrows (We Optimize, Who We Are) | orange | 2–3 fixed | 20 % → 20 % |
+| "No time" underlines | orange | 2 fixed | 10 % → 40 % |
+| Footer | dark brown over orange | 10 → 130 | 10 % → −5 % |
+
+### 5.7 Custom cursor (desktop, `pointer: fine` only)
+- A **90×90 container** that follows the mouse with easing **`pos += (target − pos) / 4`** every frame (offset −47, −46 px).
+- Inside: an **orange disc** made from a 100 px circle at `scale(0.13)` ≈ **13 px**.
+- Over anything with `.cursor-pointer` → class `cursor-accent` → the disc shrinks to `scale(0.05)` ≈ **5 px** (transition **0.4 s ease-in-out**).
+- Mouse down → the whole cursor `scale(0.5)` in **0.1 s**.
+- While loading → "Loading..." label + blink.
+- The real system cursor stays visible; the orange dot trails behind it.
+
+---
+
+## 6. Navbar
+
+**Structure:** a centred white pill (`width: --w-x4` ≈ 4 columns, radius `1.6rem`, padding `0.6vw 0.7vw`), with a grid of `1fr auto 1fr`:
+`[MENU] [LV]  ………  Ordix logo  ………  [REQUEST AN AUDIT]`
+It sits `0.5vw` from the top, fixed, z 15. There is **no hide-on-scroll**: it stays the whole time.
+
+### 6.1 Intro reveal (after the loader)
+1. Starts as a **small pill only one column wide** (`--w-x1`), containing just the logo; side buttons at opacity 0; grid columns `0 1fr 0`.
+2. `introReveal()`: width grows to natural size in **700 ms `outQuint`**.
+3. At **450 ms**, the grid columns restore; MENU fades in (350 ms linear, delay 450), LV (delay 475), REQUEST AN AUDIT (delay 500).
+
+### 6.2 Logo hover
+Hovering "Ordix" swaps the SVG logo for a **transparent video** (`logo-animation.webm`, 7.4em wide) that plays once and then switches back to the SVG. Ignored while the menu is open.
+
+### 6.3 Menu open (desktop)
+On clicking **MENU** (it becomes **CLOSE**):
+
+| t (ms) | What | Duration / ease |
+|---|---|---|
+| 0 | Orange **"echo"** pill behind the navbar widens to 6 columns | 800, `inOutQuint` |
+| 19 | Navbar widens to 6 columns and turns **dark brown** `#3B1A14` | 800, `inOutQuint` |
+| 19 | MENU and REQUEST AN AUDIT buttons turn white with brown text; logo turns white; LV pill fills white | 350–500, linear |
+| 731 | Echo pill grows in height (orange edge shows below the navbar like a shadow) | 1300, `outElastic(1, 0.4)` |
+| 769 | Dropdown height opens | 1300, `outElastic(1, 0.4)` |
+| 769 + 10 ms stagger | 6 nav items fall in from `translateY(-25vw)` | 700, `outElastic(0.65, 0.6)` |
+| 0 | Grain overlay (`shader-offset2.webp`, color-dodge) fades to 0.56 over the page | 900, `outQuad` |
+
+Dropdown items: Logistics Challenges · How can we help · Who it's for · Who we are · Testimonials · Contacts. Orange uppercase, 1.2em, centred, 1 px `#462721` dividers. Anchor links smooth-scroll at lerp 0.035 and close the menu.
+
+**Close:** items fly up (180 ms `inQuart`), height closes (500 ms `inOutCubic`), then width and colours return after 450 ms (600 ms `inOutQuint`). A click outside the navbar also closes it.
+
+### 6.4 Dropdown link hover: the squiggle
+`.squiggle` SVG under each link. On hover, one of **4 hand-drawn wave paths** is picked at random (never the same twice in a row) and drawn with `stroke-dashoffset` **0.5 s `cubic-bezier(.65,0,.35,1)`**; on leave it **continues off the end** (offset → −length) in 0.35 s `ease-in`. Stroke white (orange in the footer), width 2.2, round caps.
+
+---
+
+## 7. Buttons
+
+### 7.1 Anatomy (all pill buttons share it)
+```html
+<a class="mp-hero-cta">
+  <span class="…-border"></span>          <!-- 1.5px ring, z 3 -->
+  <span class="…-bg"><span></span></span> <!-- fill that rises, z 1 -->
+  <div class="…-txt-wrap"><span class="…-txt">
+     <span data-btn="Request an audit">Request an audit</span>  <!-- ::after = copy 220% below -->
+  </span></div>
+  <svg class="burst-svg left">3 lines</svg><svg class="burst-svg right">3 lines</svg>
+</a>
+```
+Default: background `--brown-bg`, text white, padding `1.2em 1.8em`, Poppins 800, −0.06em tracking, radius 100px.
+
+### 7.2 Hover (desktop only, `@media (pointer:fine)`)
+Four things run together:
+1. **Squeeze:** `mp-cta-squeeze 0.9s` — 0 % `scale(1,1)` → 18 % **`scale(1.15, 0.84)`** (ease-in) → 100 % `scale(1,1)` on `--ease-spring-mini`. A jelly squish.
+2. **Fill rises:** the inner span goes `translateY(105%) → 0` and its top corners go from `50% 50% 0 0` (a dome) to `0` (flat). Duration **0.7 s** (transform) / **0.9 s** (radius), `cubic-bezier(0.31, 0.88, 0.52, 1)`. Fill colour: pastel (hero CTA), white (navbar buttons), dark brown (LV pill), orange (footer CTA).
+3. **Text roll:** the label slides `translateY(-220%)` in **0.8 s `cubic-bezier(0.17,1,0.32,1)`** and its `::after` copy (in brown) rolls up from below.
+4. **Burst lines** (CTA only): 3 small orange lines on each side (like "!" sparks) animate `line-snake 0.25s`, delayed 0.25 s: the dash grows to 6.3 then slides off and fades out.
+
+On leave everything plays back with the same transitions (no squeeze on leave).
+
+| Button | Default | Hover fill / text |
+|---|---|---|
+| Hero CTA | brown-bg / white | pastel / brown |
+| Navbar MENU | brown-bg / pastel | white / brown |
+| Navbar REQUEST AN AUDIT | brown-bg / white | white / brown |
+| Navbar LV | white, brown ring / brown | brown-bg / white |
+| (menu open) MENU / AUDIT | white / brown | brown-bg / white, white ring |
+| Prefooter CTA | brown-bg, **2.5px** ring, text 1.7× bigger | pastel / brown |
+| Footer CTA | transparent, orange ring / orange | orange / brown-bg |
+| Audit form SEND | brown-bg / white | white / brown-bg |
+
+Touch devices: no hover effects; the border ring is hidden.
+
+---
+
+## 8. Section-by-section teardown
+
+### 8.1 Hero `.mainpage-hero` (sticky, 100 vh)
+- Background pastel + grain overlay at 0.26.
+- **Text block** at column 2, `padding-top: 5em`:
+  - H1 in 3 lines: "WE DELIVER / LOGISTICS / OPTIMIZATION" (brown, 119 px, lh 0.88)
+  - Serif sub: "Where hidden costs / become visible savings" (84 px)
+  - CTA "REQUEST AN AUDIT", pushed right to column 4
+- **Load animation** (`body.dataLoaded`): each line starts `translate(0, 4vw) scale(0.8, 1.9)`, opacity 0, `transform-origin 0 0`, and springs in over **2 s `--ease-spring-mini`** (opacity 0.4 s). Delays: H1 lines **0.4 / 0.5 / 0.6 s**, sub lines **0.7 / 0.8 s**, button **1.0 s**.
+- **Character video** (`hero2-hi.webm`, 24 fps, plays once, `45.7vw` wide, at `left: 53vw`): the man stands arms crossed, then turns and **points at "OPTIMIZATION"**. At **frame 60** the word gets `hero-optimization-word-ready`: its letter-spacing animates **0.018em → −0.06em in 0.85 s** `cubic-bezier(0.51,0.36,0.7,1)`, as if he pulls the word tight. When the video ends, a still `.avif` fades in (0.7 s) to replace it.
+- **Scroll ticker** bottom-left: vertical "SCROLL | SCROLL | SCROLL" with 1 px × 2em separators, 0.8rem, `writing-mode: sideways-lr`, looping `translateY(-33.333% → 0)` over **6 s linear infinite**. Container is 11rem tall with overflow hidden.
+- **On scroll:** the inner wrap scales **1 → 1.05**; then two brush paths paint over it (orange, then pastel) to wipe into section 2.
+
+### 8.2 "Logistics costs are rising" + problem card stack
+- Heading sticky, vertically centred: H2 "LOGISTICS COSTS ARE / RISING" (120 px) with a small serif aside "But you don't clearly / see where the losses occur".
+- Line reveal on come-in: start delay 0.3 s, H2 lines `+0.1 s`; serif lines start 0.5 s and move 2em.
+- **5 sticky cards** (`70dvh` tall, ratio 1:1.263, white, radius 1.5em), `margin-top: 20em` apart, each pinned at the centre so they **stack on top of each other**:
+
+| # | Title (serif) | Start tilt | Brush over it as next card comes |
+|---|---|---|---|
+| 1 | Trucks leave partially empty | 15° | orange |
+| 2 | Overpayment for packaging | −10° | brown |
+| 3 | Inefficent pallet usage | 15° | orange |
+| 4 | Excess printed materials | −20° | brown |
+| 5 | Manual, paperbased processes | 20° | — |
+
+- Each card **rotates from its tilt to 0°** as it scrolls in (`data-rotate`, `data-reverse`, `data-begin 20%`, `data-end 0`).
+- On arriving it gets `come-in` → **`card-squeeze 0.9s --ease-spring-hard`**: squash to `scale(0.95, 1.1)` while moving up 2em, then spring.
+- Card layout: illustration (ratio 1.345:1), serif title (7dvh), Poppins descriptor (1.7dvh).
+- **Summary** below, sticky: "MOST COMPANIES LOSE 5–20% OF THEIR LOGISTICS BUDGET, QUIETLY AND CONTINUOUSLY." (91 px, centred).
+
+### 8.3 "We optimize what already works" (dark panel)
+- Dark brown panel that **grows rounded corners and shrinks** as it enters and leaves: radius `0 → 5em`, scale `0.98`, with an inner counter-scale `1.0204` so the content doesn't shrink. (Landscape only.)
+- H3 orange 185 px. The word "already" holds a transparent **pointing-guy video** (20em wide).
+- An orange hand-drawn **loop and arrow** (2 px stroke) draws itself between 20 % and 20 % of the viewport.
+- Two lists with line reveals:
+  - White serif: "No need to change carriers. / No complex IT implementation. / No disruption to your business." (delay 0.3 s, move 3em)
+  - White uppercase: "( Packaging efficency ) ( Pallet optimization ) ( Truck load maximization ) ( Backhaul and partial-load utilization ) ( Digitalization of documentation ) ( Shipment and warehouse processes )" (delay 0)
+
+### 8.4 How It Works (sticky stack)
+- Left column, pinned: "HOW IT WORKS" (175 px, lh 0.8) and a small paragraph.
+- Right: **4 dark-brown cards**, each `3 columns` square, `20vh` apart, sticky at centre.
+- Each card rotates **±20° → 0** while arriving, then lands with **`card-unbounce 0.9s`**: squash to `scale(1.09, 0.9)`, move up 1em, bounce (`--ease-bounce`).
+- Each card has a PNG illustration, serif head (96 px, orange), description, and number "(01)"–"(04)" from a CSS counter.
+- When the next card covers it, a thick **orange brush erases** it (path-paint 12→100, progress 1→0).
+
+Cards: Analysis · Loss identification · Optimization plan · Implementation.
+
+### 8.5 Who It's For
+- **Falling letters:** "WHO IT'S FOR" (209 px) is split into 12 letters. Each letter wrapper starts at a different height (`--top`: 70, 40, 15, 50, 90, 60, 70, 30, 20, 10, 50, 90 dvh) and is **sticky at 50 dvh**, so letters arrive one by one at random-looking moments and line up. On come-in each plays **`letter-comein 0.9s`**: squash to `scale(1.29, 0.7)`, up 0.4em, bounce.
+- Then pinned for **280 dvh**: a description paragraph (4 columns, centred) and a **deck of 5 white cards** (`17vw` wide, ratio 1.28, radius 1.1em, an icon at the top).
+- **The card fan:** 5 invisible trackers split the scroll into 5 steps. At each step a class changes CSS variables (`--no`, `--card-rotate`, `--card-position-y`, `--card-center`), and every card moves with **`transform 0.6s --ease-spring-mini`**. Result: cards are dealt from the centre one by one and spread into a slightly messy row (rotations between −4° and +4°, y-offsets between −2em and 3em). They start at `scale 0.85`, opacity 0.
+- **Hover:** a card lifts `-10%` and rotates (−9°, −2°, 0°, 5°, 6° by position) in **0.8 s spring**.
+
+Cards: Cosmetics producers · Medicine & Pharmaceutical Companies · Furniture Manufacturers · Building Material Suppliers · Food Producers.
+
+### 8.6 "So, why not do it internally?"
+- Looping desk-chaos video (`why-not-do-it.mp4`, 4 columns wide).
+- Serif H3 (53 px), split into lines and revealed on come-in.
+- 5 huge lines (132 px): NO TIME · NO OUTSIDE BENCHMARK · TOO CLOSE TO THE PROCESS · URGENT WORK ALWAYS WINS · HIDDEN INEFFICIENCIES STAY HIDDEN.
+  - Each goes opacity **0.7 → 1** at 0–10 % of the screen.
+  - Each gets an **orange hand-drawn underline** (one of the 4 squiggles) drawn from 10 % to 40 %.
+- Closing serif line: "That is why an external perspective often finds savings internal teams miss."
+
+### 8.7 Who We Are (sticky to the bottom)
+- Pinned so that the **bottom of the block sits at the bottom of the screen**.
+- "WHO WE ARE" orange, **276 px**, split into words. On come-in each word plays **`letter-whoWeAre-comein 1.9s --ease-spring-hard`**, starting 0.9em low and opacity 0, squash `1.1 × 0.85` at 18 %, then spring. Delay **0.1 s + 0.025 s per word**.
+- CEO photo on the right (4 columns, radius 1.9em), name "CEO, INETA PELŠE" in orange at the bottom left of the photo.
+- Orange loop + arrow (3 px) drawn by scroll.
+- Serif paragraph (36 px) at the bottom left.
+
+### 8.8 Testimonials (dark panel)
+- Same rounded-corner panel trick as 8.3.
+- "WHAT CLIENTS SAY ABOUT WORKING WITH US" orange, 156 px.
+- **Levitating yoga man** (`yoga.png`, 24.8rem) floats on a **10 s loop** with 7 keyframes (x ±0.4, y up to −1 unit of `0.7em`), `cubic-bezier(0.45,0,0.55,1)`.
+- **Card row** (Swiper): a blank first slide for the left margin, then 4 orange cards (`3 cols × 0.75` wide, ratio 0.865, radius 1.2em): serif name (72 px), role, quote, number "(01)".
+- **Fly-in:** on come-in each card goes from `translate(0, 20%) scale(0.8) rotate(7°)` to rest in **1.4 s `--ease-spring-hard`**, staggered **0.1 s**.
+- Drag and hover: see section 9.
+
+### 8.9 Prefooter
+- The prefooter **guy video** (`prefooter4.webm`, `86dvh − 4em` tall) is centred. It **plays when you scroll down** into it, and **resets to frame 0 when you scroll back up**.
+- He points down to a big centred **REQUEST AN AUDIT** button (1.2rem base, text 1.7×, 2.5 px ring, bigger burst lines).
+
+---
+
+## 9. Drag, swipe and hover on cards
+
+| Interaction | Element | Effect |
+|---|---|---|
+| **Drag / swipe** | Testimonials (Swiper `slidesPerView:'auto'`, `freeMode:true`, `grabCursor:true`) | Free momentum scroll. On `touchStart` all cards get `swipe-active`. While moving, the container gets `swiper-left` or `swiper-right` → **every card** goes `scale(0.9) rotate(±3.5°) skew(∓2°)` in **0.8 s spring**, staggered 0.02 s. On release they spring back. Feels like the cards lean into the drag. |
+| **Hover** | Testimonial card (not while dragging) | Lifts `-10%` and rotates by position (−9°, −2°, 0°, 5°, 6°), 0.8 s spring |
+| **Hover** | Testimonial photo | The person's photo is **revealed through a brush-stroke mask**: an SVG `<mask>` path (stroke 1 → 109/150/170) draws in over **0.6 s easeOutCubic**; on leave the tail chases the head and it erases. Each card has its own path (zig-zag or spiral). |
+| **Hover** | Who-It's-For card | Lift and rotate (as above) |
+| **Hover** | Any `.cursor-pointer` | Cursor dot shrinks 13 → 5 px |
+| **Hover** | Logo | Logo video plays once |
+| **Hover** | Footer and dropdown links | Random squiggle draws under the text |
+| **Hover** | Pill buttons | Squeeze + fill + text roll + bursts |
+| **Focus** | Audit form inputs | `input-splash 0.9s`: squash `1.1 × 0.9` then spring |
+| **Click/hold** | Anywhere | Cursor scales to 0.5 |
+
+---
+
+## 10. Footer
+- **Orange** background, radius `1.5em / 1.3em` at the top only, `margin-top: 5em`. Corners grow `0 → 3.5em` as it scrolls in.
+- A **dark-brown brush stroke** paints across it (path-paint 10→130, 10 % to −5 %).
+- Landscape grid: `[2 cols] [auto] [3 cols]`:
+  - Row 1: huge **Ordix** logo (orange) | Contacts (+371 26816446, info@ordix.org)
+  - Row 2: Social networks (Facebook, Instagram) + Cookies (policy, settings) | Company details (SIA ARC Transport, Reg. No., VAT, address, bank, SWIFT, IBAN)
+  - Row 4: © 2026 Ordix | Made by Vahrushev Branding & Design
+- Section titles in serif (72 px); links Poppins 800 with squiggle underline.
+- A hidden footer CTA (`opacity:0`) exists in the markup.
+
+---
+
+## 11. Cookie banner
+- Appears **5.9 s** after first load (7 s on mobile). Dark overlay `rgba(0,0,0,.7)` fades in over 0.7 s.
+- Box (`4 columns`, pastel, centred) slides up from below with **1.7 s `--ease-spring-mini`**.
+- Collapsed: "WE USE COOKIES" + text + **Deny / Settings / Accept** pills (brown, 1.9em radius).
+- Settings: 4 rows (Essential locked, Statistics, Marketing, Functional) with "+/−" to expand the explanation and toggle switches (0.3 s slide, 15 px travel). Buttons: Allow All / Deny All / Save.
+- Saved in `localStorage.cookieConsent`; updates GA Consent Mode; deletes `_ga` cookies when statistics is denied.
+
+---
+
+## 12. Inner pages
+
+| Page | Content | Motion |
+|---|---|---|
+| **Contacts** `/contacts/` | Video, H1 "CONTACTS" (9em), email/phone text with orange underline links, "Or you can:" + CTA, footer | Lines spring in: start 0.4 s, step 0.11 s, from `translate(0, 7vw) scale(0.5, 1.9)`. Links: underline `scaleX 0→1` 0.35 s from the left, out to the right. |
+| **Request an audit** `/request-an-audit/` | Title "REQUEST AN AUDIT" (4em), form: NAME · SURNAME · COMPANY NAME · EMAIL · PHONE · NOTES, **SEND REQUEST** | Fields spring in from `10vw` down, 0.11 s step, in pairs. Pill inputs, centred uppercase placeholder text. Validation marks errors with an icon; email regex, phone 8–15 digits. Sent by `fetch` to `/ajax_contact_form.php`; success: white card fades in over 0.8 s "Your request has been successfully sent / We will get in touch with you shortly". |
+| **Cookies** `/cookies/` | Text policy | — |
+
+---
+
+## 13. Mobile / portrait differences
+- Layout switches on **orientation**, not width: `--font-size: 3.5vw`, **7-column** grid, margins `2.4vw`, gap `1.1vw`.
+- Custom cursor hidden; all hovers off; button rings hidden.
+- Smooth scroll still runs (touch × 4.5).
+- Navbar full width; the menu opens by **height only** (1820 ms `outElastic`), items fall 75vw instead of 25vw.
+- Hero: character on top (cropped, `right: -15vw`), text below at 3.3em; the hero video **pauses at frame 42** and shows the still.
+- Problem cards: `--card-height: 7 cols × 1.263`.
+- How It Works: heading on top, centred cards below.
+- Who It's For: no fan, cards stacked vertically, no rotation.
+- Rounded-panel scaling (`data-portrait="false"`) turned off.
+- Every brush stroke has its own tall portrait path.
+- Testimonial cards are 90 % of 6 columns.
+
+---
+
+## 14. Accessibility, performance, SEO
+
+**Good**
+- `lang`, canonical, `hreflang` (en, lv, x-default), Open Graph image and **OG video**.
+- `aria-expanded`, `aria-controls`, `aria-hidden` on the menu.
+- GA Consent Mode v2 defaults to denied; IP anonymised.
+- Off-screen sections get `opacity:0` and no pointer events.
+
+**Weak**
+- **No `prefers-reduced-motion`** handling. Everything moves, including the scroll itself.
+- Wheel scrolling is hijacked (`preventDefault`), so keyboard and assistive scrolling feel inconsistent with the mouse.
+- The page body comes in by AJAX, so crawlers that don't run JS see an empty page. `meta keywords` is still present.
+- Viewport meta blocks zoom (`maximum-scale=1`).
+- Many headings are `h3` with no `h2`; card titles are `div`s.
+- Images have no `loading="lazy"`; the preloader waits for all `.magic-preload` assets.
+- Typos in live copy: "Inefficent", "efficency", "idenvtify", "Medicne", "audi".
+- Testimonials look like **placeholder content** (generic names/companies).
+- Debug borders (`border:1px solid red/yellow/blue/green/violet`) are in the CSS, cancelled by `.how-it-works * {border:none}`.
+
+---
+
+## 15. Strengths and weaknesses
+
+### Strengths
+| # | Strength |
+|---|---|
+| 1 | A tiny palette (5 colours) and 2 fonts make a very recognisable brand |
+| 2 | One consistent motion language: squash-and-stretch springs everywhere |
+| 3 | Brush-stroke wipes turn section changes into a story instead of hard cuts |
+| 4 | Character videos with transparent backgrounds give personality cheaply |
+| 5 | Everything scales with `vw`/`em`, so the layout is identical at any desktop size |
+| 6 | Scroll-linked effects reverse properly when scrolling up |
+| 7 | Rich micro-interactions: button squish, text roll, burst lines, random squiggles, masked photo reveals |
+
+### Weaknesses
+| # | Weakness | Impact |
+|---|---|---|
+| 1 | No reduced-motion mode | Discomfort for motion-sensitive users |
+| 2 | Scroll hijacking | Some users dislike the delayed feel; trackpads feel heavy |
+| 3 | AJAX-only content | Weak SEO, no content without JS |
+| 4 | Preloader waits for every asset | Slow first paint on mobile |
+| 5 | Copy typos and placeholder testimonials | Hurts trust |
+| 6 | Zoom disabled | Accessibility failure |
+
+---
+
+## 16. Blueprint for the recreation
+
+### 16.1 Stack choice (smallest that matches)
+- Plain HTML/CSS/JS, the same as the original. Add **anime.js 4** only for the navbar sequence; everything else is CSS transitions + a small scroll loop.
+- Replace the custom smooth scroll with **Lenis** (or keep native scroll) and drive the effects from `scrollY`.
+- Skip Snap.svg: do the page-transition blobs with a CSS `clip-path` or 3 rounded divs.
+- Swiper for the testimonials (or native `scroll-snap` + pointer events for the lean effect).
+
+### 16.2 Tokens
+```css
+:root{
+  --pastel:#EDE8E6; --brown:#47220E; --brown-bg:#3B1A14; --orange:#FFA125; --white:#FFF;
+  --font-size:1.25vw;                       /* portrait: 3.5vw */
+  --content-margins:.781vw; --grid-col-gap:.546vw;
+  --ease-spring-mini: linear(0,0.033 1.5%,0.142 3.3%,0.726 9.6%,0.946 12.5%,1.087 15.4%,1.13 16.9%,1.155 18.5%,1.163 20.3%,1.152 22.3%,1.015 32.1%,0.988 35.2%,0.975 38.4%,0.975 42.4%,1.004 58.1%,1);
+  --ease-spring-hard: /* see 4.4 */;
+  --ease-bounce:      /* see 4.4 */;
+}
+.display{font:800 1em/0.88 'Poppins',sans-serif;letter-spacing:-.06em;text-transform:uppercase}
+.serif{font:400 1em/0.9 'Instrument Serif',serif;letter-spacing:-.01em}
+```
+
+### 16.3 The 6 reusable pieces
+1. **`.line-animation` + `.come-in`** (5.5): an IntersectionObserver adds `come-in`; remove it when the element leaves at the bottom to replay.
+2. **Scroll progress helper:** `p = clamp((scrollY - start) / (end - start), 0, 1)` per element, read from `data-begin`/`data-end`; apply rotate/scale/radius.
+3. **Brush stroke:**
+   ```js
+   const L = path.getTotalLength();
+   path.style.strokeDasharray = `${L*p} ${L}`;
+   path.style.strokeWidth = min + (max-min)*p;
+   ```
+4. **Pill button:** border + rising-dome fill + `data-btn` text roll + `mp-cta-squeeze` keyframe (section 7).
+5. **Squiggle underline:** 4 path variants, random pick, `stroke-dashoffset` draw/erase.
+6. **Cursor dot:** `pos += (target-pos)/4` per frame; `scale(.13)` → `scale(.05)` on links.
+
+### 16.4 Build order
+1. Tokens, fonts, grid, navbar (static) and buttons with hover
+2. Hero with line reveals and the ticker
+3. Problem card stack (sticky + rotate + squeeze) and brush wipes
+4. Dark panels with growing radius
+5. How It Works stack
+6. Who It's For letters and the card fan
+7. Why-not section underlines
+8. Who We Are, testimonials (Swiper + lean + mask reveal)
+9. Prefooter, footer, cookie banner
+10. Navbar open/close sequence, preloader, page transition
+11. Portrait layout, then add `prefers-reduced-motion` (turn springs into fades and stop scroll-linked motion)
+
+### 16.5 Rules
+- The Ordix name, logo, character videos, illustrations, the CEO photo and the copy belong to Ordix / Vahrushev. Use them only for a private learning copy; replace them with your own art and text for anything public.
+- Do better than the original: support reduced motion, allow zoom, render the content in the HTML (no AJAX-only body), lazy-load images, fix the typos.
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+(function(){
+  // --- Markdown body + contents rail
+  var md=document.getElementById('md'), src=document.getElementById('src').textContent;
+  try{ md.innerHTML=marked.parse(src); }catch(e){ md.textContent=src; }
+  md.querySelectorAll('table').forEach(function(t){var w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t);});
+  var toc=document.getElementById('toc'), heads=[].slice.call(md.querySelectorAll('h2'));
+  heads.forEach(function(h,i){
+    h.id='s-'+(i+1);
+    var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.replace(/^\d+\.\s*/,'');toc.appendChild(a);
+  });
+  md.querySelectorAll('h3').forEach(function(h,i){h.id='ss-'+(i+1);});
+  var links=[].slice.call(toc.querySelectorAll('a'));
+  function spy(){var cur=0;heads.forEach(function(h,i){if(h.getBoundingClientRect().top<120)cur=i;});links.forEach(function(a,i){a.classList.toggle('act',i===cur);});}
+  addEventListener('scroll',spy,{passive:true});spy();
+
+  // --- Hero: the "Optimization" letter-spacing pull
+  var ow=document.getElementById('ow');ow.style.letterSpacing='.02em';
+  setTimeout(function(){ow.style.letterSpacing='-.06em';},600);
+
+  function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
+
+  // --- Line reveal (rests visible)
+  var lines=document.getElementById('lines');lines.classList.add('come-in');
+  document.getElementById('lineBtn').onclick=function(){lines.classList.remove('come-in');void lines.offsetWidth;setTimeout(function(){lines.classList.add('come-in');},60);};
+
+  // --- Card squeeze
+  var pw=document.getElementById('pwrap');pw.classList.add('come-in');
+  document.getElementById('cardBtn').onclick=function(){pw.classList.remove('come-in');void pw.offsetWidth;setTimeout(function(){pw.classList.add('come-in');},450);};
+
+  // --- Brush
+  var bp=document.getElementById('brushPath'),br=document.getElementById('brushRange'),bv=document.getElementById('brushVal'),L=bp.getTotalLength();
+  function paint(p){bp.setAttribute('stroke-dasharray',(L*p)+' '+L);bp.setAttribute('stroke-width',40+80*p);bp.setAttribute('stroke-linecap',p>0?'round':'butt');bv.textContent=p.toFixed(2);}
+  br.oninput=function(){paint(+br.value);};paint(0);
+
+  // --- Squiggles (exact variants from the site)
+  var V=["M1.01,4.15c13.3,1.39,21.16-1.33,36.26-1.87C58.22,1.53,62.69,5.73,77.2,5.22c15.79-0.55,29.38-2.94,36.66-3.08c11.4-0.23,18.96,2.69,34.68,1.97","M2.98,6.69C5.46,5.59,8.42,3.3,13.37,3.11s2.81,3.53,9.88,3.57s9.09-3.48,13.69-3.45s5.41,2.67,12.83,2.71S56.16,2.65,65,2.48c8.84-0.18,8.82,3.57,15.54,3.6c6.72,0.03,5.79-2.84,13.22-3.24c7.43-0.4,7.29,3.34,11.89,3.58s7.44-2.61,15.22-3.45s6,3.11,11.3,3.36c5.3,0.25,10.27-3.92,14.52-4.34","M1.73,7.96c-0.04,0.1,38.35-5.28,53.3-5.78c17.49-0.58,52.2,1.08,44.28,4.54S79.5,8.56,76.86,7.11C74.22,5.67,85,4.04,99.52,2.31s48.84,1.73,48.84,1.73","M2.56,8.29c0,0,16.63-3.2,23.93-4.29c11.06-1.65,24.7-2.37,25.96-2.41c0.04,0,0.04,0.05,0.01,0.06L38.61,7.88c-0.05,0.03-0.03,0.11,0.03,0.1c3.54-0.8,21.08-4.02,37.91-4.35c12.21-0.24,19.4,1.29,30.2,0.66c12.46-0.72,36.65-2.76,36.65-2.76"];
+  document.querySelectorAll('.sq').forEach(function(a){
+    var p=a.querySelector('path'),last=-1,len=0;
+    function draw(){var i;do{i=Math.floor(Math.random()*V.length);}while(i===last);last=i;p.setAttribute('d',V[i]);len=p.getTotalLength();
+      p.style.transition='none';p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.getBoundingClientRect();
+      p.style.transition='stroke-dashoffset .5s cubic-bezier(.65,0,.35,1)';p.style.strokeDashoffset=0;}
+    function erase(){p.style.transition='stroke-dashoffset .35s ease-in';p.style.strokeDashoffset=-len;}
+    a.addEventListener('mouseenter',draw);a.addEventListener('focus',draw);a.addEventListener('mouseleave',erase);a.addEventListener('blur',erase);
+  });
+
+  // --- Falling letters
+  var lw=document.getElementById('letters'),T="Who it's for",tops=[70,40,15,50,90,60,70,30,20,10,50,90];
+  T.split('').forEach(function(c){var s=document.createElement('span');s.textContent=c;s.setAttribute('aria-hidden','true');lw.appendChild(s);});
+  var spans=[].slice.call(lw.children);
+  function drop(){spans.forEach(function(s,i){s.classList.remove('drop');void s.offsetWidth;s.style.animationDelay=(tops[i]*9)+'ms';s.classList.add('drop');});}
+  document.getElementById('letterBtn').onclick=drop;
+
+  // --- Fan: per-step layouts mirror the site's .wif-ctc-N rules (no, rotate, y in em, centred?)
+  var names=['Cosmetics producers','Pharma companies','Furniture makers','Building materials','Food producers'];
+  var steps=[[],
+    [[1,4,3,1]],
+    [[2,-4,3,0],[1,2,2.5,0]],
+    [[2,4,1.5,1],[1,-2,3,1],[0,2,1.5,1]],
+    [[3,-4,1,0],[2,2,3,0],[1,-2,3,0],[0,3,1,0]],
+    [[3,4,-2,1],[2,-2,1.5,1],[1,2,3,1],[0,-3,1.5,1],[-1,3,-2,1]]];
+  var fan=document.getElementById('fan'),fs=0,cards=names.map(function(n){var d=document.createElement('div');d.className='fc';d.textContent=n;fan.appendChild(d);return d;});
+  function layout(){
+    // site: x = W/2 - center - (cardW+gap)*(no-1), center = cardW/2 or 0
+    var gap=Math.min(100,(fan.clientWidth-100)/4);
+    cards.forEach(function(c,i){var s=steps[fs][i];
+      if(!s){c.classList.remove('on');c.style.transform='scale(.85)';return;}
+      var x=-(s[0]-1)*gap+(s[3]?0:gap/2);
+      c.classList.add('on');c.style.transform='translate('+x+'px,'+(s[2]*8)+'px) rotate('+s[1]+'deg)';});
+    document.getElementById('fanStep').textContent='Step '+fs+' / 5';
+  }
+  document.getElementById('fanNext').onclick=function(){fs=Math.min(5,fs+1);layout();};
+  document.getElementById('fanPrev').onclick=function(){fs=Math.max(0,fs-1);layout();};
+  fs=5;layout();addEventListener('resize',layout);
+
+  // --- Easing plots
+  function parseLinear(str){
+    var parts=str.replace(/^linear\(|\)$/g,'').split(','),pts=[];
+    parts.forEach(function(p,i){var m=p.trim().split(/\s+/);pts.push({v:+m[0],x:m[1]?parseFloat(m[1])/100:null});});
+    pts[0].x=pts[0].x==null?0:pts[0].x;var n=pts.length-1;pts[n].x=pts[n].x==null?1:pts[n].x;
+    for(var i=1;i<n;i++)if(pts[i].x==null){var j=i;while(pts[j].x==null)j++;var a=pts[i-1].x,b=pts[j].x;for(var k=i;k<j;k++)pts[k].x=a+(b-a)*(k-i+1)/(j-i+1);}
+    return function(t){for(var i=1;i<pts.length;i++)if(t<=pts[i].x){var p=pts[i-1],q=pts[i];return p.v+(q.v-p.v)*((t-p.x)/((q.x-p.x)||1));}return 1;};
+  }
+  function bez(x1,y1,x2,y2){return function(t){var lo=0,hi=1,s=.5;for(var i=0;i<30;i++){s=(lo+hi)/2;var x=3*(1-s)*(1-s)*s*x1+3*(1-s)*s*s*x2+s*s*s;if(x<t)lo=s;else hi=s;}return 3*(1-s)*(1-s)*s*y1+3*(1-s)*s*s*y2+s*s*s;};}
+  var cs=getComputedStyle(document.documentElement);
+  var E=[
+    ['--ease-spring-mini','text, card fan, hover lift',parseLinear(cs.getPropertyValue('--spring-mini').trim()),'var(--spring-mini)','2s'],
+    ['--ease-spring-hard','card squeeze, testimonials',parseLinear(cs.getPropertyValue('--spring-hard').trim()),'var(--spring-hard)','1.4s'],
+    ['--ease-bounce','letters, How-It-Works land',parseLinear(cs.getPropertyValue('--bounce').trim()),'var(--bounce)','1.2s'],
+    ['cubic-bezier(.31,.88,.52,1)','button fill rise',bez(.31,.88,.52,1),'cubic-bezier(.31,.88,.52,1)','.7s'],
+    ['cubic-bezier(.17,1,.32,1)','button text roll',bez(.17,1,.32,1),'cubic-bezier(.17,1,.32,1)','.8s'],
+    ['cubic-bezier(.65,0,.35,1)','squiggle draw',bez(.65,0,.35,1),'cubic-bezier(.65,0,.35,1)','.5s']];
+  var grid=document.getElementById('eases');
+  E.forEach(function(e){
+    var d=document.createElement('div');d.className='ease';
+    d.innerHTML='<b>'+e[0]+'</b><span class="spec">'+e[1]+' · '+e[4]+'</span><canvas width="300" height="200"></canvas><div class="track"><i class="dot" style="transition:left '+e[4]+' '+e[3]+'"></i></div>';
+    grid.appendChild(d);
+    var c=d.querySelector('canvas'),g=c.getContext('2d'),ink=cs.getPropertyValue('--ink').trim(),line=cs.getPropertyValue('--line').trim();
+    var pad=18,W=300-pad*2,H=200-pad*2,top=1.7,bot=-.1,Y=function(v){return pad+H*(top-v)/(top-bot);};
+    g.strokeStyle=line;g.lineWidth=1;[0,1].forEach(function(v){g.beginPath();g.moveTo(pad,Y(v));g.lineTo(pad+W,Y(v));g.stroke();});
+    g.fillStyle=ink;g.font='10px JetBrains Mono, monospace';g.fillText('1',2,Y(1)+3);g.fillText('0',2,Y(0)+3);
+    g.strokeStyle='#FFA125';g.lineWidth=2.5;g.beginPath();for(var i=0;i<=200;i++){var t=i/200,x=pad+W*t,y=Y(e[2](t));i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+  });
+  document.getElementById('easeBtn').onclick=function(){grid.querySelectorAll('.ease').forEach(function(el){el.classList.toggle('go');});};
+})();
+</script>
